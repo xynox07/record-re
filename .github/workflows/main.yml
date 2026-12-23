@@ -1,0 +1,25 @@
+name: RecordRE
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['1.21.11', '26.2', '26.3']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project if uploaded as a zip
+        run: if ls *.zip >/dev/null 2>&1; then unzip -o '*.zip'; fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+      - run: gradle build -Pmc=${{ matrix.mc }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RecordRE-${{ matrix.mc }}
+          path: build/libs/*.jar
